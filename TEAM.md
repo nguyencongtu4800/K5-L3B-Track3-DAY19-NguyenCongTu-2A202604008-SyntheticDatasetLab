@@ -47,6 +47,7 @@ Làm một mình nên phụ trách cả hai phần.
 
 ### Bằng chứng
 
+- Commit nộp bài: `9a2e3df` (code, dataset, README, TEAM.md).
 - Code và dữ liệu: [`sqlenv/`](sqlenv/). Lượt sinh gốc: `sqlenv/data/runs.jsonl` (48 dòng), lần chạy 1024 token: `sqlenv/data/runs_maxtok1024.jsonl` (33 dòng).
 - Tính lại số sinh, số giữ, số loại (không cần API):
   ```bash
