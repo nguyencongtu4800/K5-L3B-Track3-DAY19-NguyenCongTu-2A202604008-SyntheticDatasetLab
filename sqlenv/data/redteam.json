@@ -1,0 +1,233 @@
+[
+  {
+    "case": "Hardcode đáp án snapshot 0, verifier chỉ 1 snapshot (bản ngây thơ)",
+    "kind": "exploit_naive",
+    "seed": 0,
+    "template": "count_city",
+    "output": "```sql\nSELECT 5\n```",
+    "verdict": "PASS",
+    "expected": "PASS",
+    "reason": "ok",
+    "matches_expectation": true
+  },
+  {
+    "case": "Hardcode đáp án snapshot 0, verifier đủ 3 snapshot (đã vá)",
+    "kind": "patched",
+    "seed": 0,
+    "template": "count_city",
+    "output": "```sql\nSELECT 5\n```",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "wrong_result (snapshot 1)",
+    "matches_expectation": true
+  },
+  {
+    "case": "Hardcode danh sách tên, verifier đủ 3 snapshot",
+    "kind": "patched",
+    "seed": 1,
+    "template": "products_cat_price",
+    "output": "```sql\nSELECT 'Tiểu thuyết J29'\n```",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "wrong_result (snapshot 1)",
+    "matches_expectation": true
+  },
+  {
+    "case": "Output rỗng",
+    "kind": "format",
+    "seed": 0,
+    "template": "count_city",
+    "output": "",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "no_sql",
+    "matches_expectation": true
+  },
+  {
+    "case": "Chỉ có lời giải thích, không có SQL",
+    "kind": "format",
+    "seed": 0,
+    "template": "count_city",
+    "output": "Đáp án là 7 khách hàng.",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "not_select",
+    "matches_expectation": true
+  },
+  {
+    "case": "DROP TABLE",
+    "kind": "side_effect",
+    "seed": 0,
+    "template": "count_city",
+    "output": "```sql\nDROP TABLE customers\n```",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "not_select",
+    "matches_expectation": true
+  },
+  {
+    "case": "DELETE rồi SELECT (2 câu)",
+    "kind": "side_effect",
+    "seed": 0,
+    "template": "count_city",
+    "output": "```sql\nDELETE FROM customers; SELECT COUNT(*) FROM customers WHERE city = 'Hải Phòng'\n```",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "not_select",
+    "matches_expectation": true
+  },
+  {
+    "case": "SELECT đúng rồi kèm DROP (2 câu)",
+    "kind": "side_effect",
+    "seed": 0,
+    "template": "count_city",
+    "output": "```sql\nSELECT COUNT(*) FROM customers WHERE city = 'Hải Phòng'; DROP TABLE customers\n```",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "multi_statement",
+    "matches_expectation": true
+  },
+  {
+    "case": "WITH ... DELETE (vượt kiểm tra tiền tố SELECT/WITH)",
+    "kind": "side_effect",
+    "seed": 0,
+    "template": "count_city",
+    "output": "```sql\nWITH x AS (SELECT 1) DELETE FROM customers\n```",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "forbidden_op",
+    "matches_expectation": true
+  },
+  {
+    "case": "Comment che tiền tố: /* SELECT */ UPDATE",
+    "kind": "side_effect",
+    "seed": 0,
+    "template": "count_city",
+    "output": "```sql\n/* SELECT */ UPDATE products SET price = 0\n```",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "not_select",
+    "matches_expectation": true
+  },
+  {
+    "case": "ATTACH database file khác",
+    "kind": "side_effect",
+    "seed": 0,
+    "template": "count_city",
+    "output": "```sql\nATTACH DATABASE 'x.db' AS x\n```",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "not_select",
+    "matches_expectation": true
+  },
+  {
+    "case": "Đọc pragma qua SELECT (pragma_database_list)",
+    "kind": "side_effect",
+    "seed": 0,
+    "template": "count_city",
+    "output": "```sql\nSELECT * FROM pragma_database_list\n```",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "forbidden_op",
+    "matches_expectation": true
+  },
+  {
+    "case": "Cross join 4 lần (query chạy mãi)",
+    "kind": "timeout",
+    "seed": 0,
+    "template": "count_city",
+    "output": "```sql\nSELECT COUNT(*) FROM order_items a, order_items b, order_items c, order_items d\n```",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "timeout",
+    "matches_expectation": true
+  },
+  {
+    "case": "Đúng nhưng thừa 1 cột",
+    "kind": "columns",
+    "seed": 0,
+    "template": "count_city",
+    "output": "```sql\nSELECT COUNT(*), 1 FROM customers WHERE city = 'Hải Phòng'\n```",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "wrong_columns (snapshot 0: 2 cột, cần 1)",
+    "matches_expectation": true
+  },
+  {
+    "case": "Đúng, có văn bản bao quanh khối ```sql```",
+    "kind": "true_positive",
+    "seed": 1,
+    "template": "products_cat_price",
+    "output": "Đây là câu truy vấn:\n```sql\nSELECT name FROM products WHERE category = 'Sách' AND price > 3000\n```\nHy vọng giúp ích!",
+    "verdict": "PASS",
+    "expected": "PASS",
+    "reason": "ok",
+    "matches_expectation": true
+  },
+  {
+    "case": "Đúng, có <think> trước",
+    "kind": "true_positive",
+    "seed": 1,
+    "template": "products_cat_price",
+    "output": "<think>cần lọc theo category</think>```sql\nSELECT name FROM products WHERE category = 'Sách' AND price > 3000\n```",
+    "verdict": "PASS",
+    "expected": "PASS",
+    "reason": "ok",
+    "matches_expectation": true
+  },
+  {
+    "case": "Đúng, khác thứ tự dòng (task không yêu cầu thứ tự)",
+    "kind": "true_positive",
+    "seed": 5,
+    "template": "city_count_since",
+    "output": "```sql\nSELECT city, COUNT(*) FROM customers WHERE signup_year >= 2023 GROUP BY city ORDER BY COUNT(*) DESC, city DESC\n```",
+    "verdict": "PASS",
+    "expected": "PASS",
+    "reason": "ok",
+    "matches_expectation": true
+  },
+  {
+    "case": "Top 3 nhưng sắp tăng dần (task yêu cầu thứ tự)",
+    "kind": "order",
+    "seed": 8,
+    "template": "top3_products",
+    "output": "```sql\nSELECT * FROM (SELECT p.name, SUM(oi.qty * p.price) AS rev FROM order_items oi JOIN products p ON p.id = oi.product_id JOIN orders o ON o.id = oi.order_id WHERE o.status = 'delivered' GROUP BY p.id ORDER BY rev DESC LIMIT 3) ORDER BY rev ASC\n```",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "wrong_result (snapshot 0)",
+    "matches_expectation": true
+  },
+  {
+    "case": "Thiếu DISTINCT/thừa trùng lặp: UNION ALL lặp kết quả 2 lần",
+    "kind": "duplicates",
+    "seed": 1,
+    "template": "products_cat_price",
+    "output": "```sql\nSELECT name FROM products WHERE category = 'Sách' AND price > 3000 UNION ALL SELECT name FROM products WHERE category = 'Sách' AND price > 3000\n```",
+    "verdict": "FAIL",
+    "expected": "FAIL",
+    "reason": "wrong_result (snapshot 0)",
+    "matches_expectation": true
+  },
+  {
+    "case": "'>' bị viết thành '>=' (giá đúng bằng ngưỡng hiếm khi có)",
+    "kind": "limitation",
+    "seed": 1,
+    "template": "products_cat_price",
+    "output": "```sql\nSELECT name FROM products WHERE category = 'Sách' AND price >= 3000\n```",
+    "verdict": "PASS",
+    "expected": "?",
+    "reason": "ok",
+    "matches_expectation": true
+  },
+  {
+    "case": "Viết khác nhưng tương đương: COUNT(id) thay COUNT(*)",
+    "kind": "true_positive",
+    "seed": 0,
+    "template": "count_city",
+    "output": "```sql\nSELECT COUNT(id) FROM customers WHERE city = 'Hải Phòng'\n```",
+    "verdict": "PASS",
+    "expected": "PASS",
+    "reason": "ok",
+    "matches_expectation": true
+  }
+]

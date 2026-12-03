@@ -1,0 +1,44 @@
+{
+  "models": [
+    "liquid/lfm-3-1.7b:free"
+  ],
+  "runs_total": 48,
+  "pass": 39,
+  "fail": 9,
+  "pass_rate": 0.812,
+  "kept_after_dedupe": 31,
+  "duplicates_dropped": 8,
+  "fail_reasons": {
+    "truncated": 8,
+    "wrong_result": 1
+  },
+  "tasks": 16,
+  "tasks_mixed_pass_fail": 5,
+  "tasks_all_pass": 10,
+  "tasks_all_fail": 1,
+  "pass_rate_by_level": {
+    "L1": "9/9",
+    "L2": "11/12",
+    "L3": "9/12",
+    "L4": "10/15"
+  },
+  "pass_rate_by_template": {
+    "avg_price": "3/3",
+    "avg_spend_per_customer": "0/3",
+    "big_spenders": "1/3",
+    "bought_y1_not_y2": "3/3",
+    "cancel_rate_city": "2/3",
+    "cancelled_per_customer": "2/3",
+    "city_count_since": "2/3",
+    "count_city": "3/3",
+    "customers_more_than_n": "3/3",
+    "no_orders": "3/3",
+    "orders_month_range": "3/3",
+    "orders_status_city": "3/3",
+    "products_cat_price": "3/3",
+    "qty_cat_delivered": "3/3",
+    "revenue_cat_year": "3/3",
+    "top3_products": "2/3"
+  },
+  "stored_verdict_mismatch": 0
+}
